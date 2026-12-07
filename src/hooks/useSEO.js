@@ -21,7 +21,7 @@ function normalizeCanonical(canonical) {
  * useSEO — sets document title, meta description, canonical, and OG tags.
  * Falls back gracefully if any element doesn't exist.
  */
-export function useSEO({ title, description, canonical, ogTitle, ogDescription, robots }) {
+export function useSEO({ title, description, canonical, ogTitle, ogDescription, robots, ogImage, ogImageAlt, ogImageWidth, ogImageHeight }) {
   useEffect(() => {
     const existingRobots = document.querySelector('meta[name="robots"]')
     const prev = {
@@ -77,8 +77,38 @@ export function useSEO({ title, description, canonical, ogTitle, ogDescription, 
     const ogUrlEl = document.querySelector('meta[property="og:url"]')
     if (ogUrlEl) ogUrlEl.setAttribute('content', canonicalUrl)
 
+    // Optional project photography; restore previous values when leaving the case study.
+    const previousImageMeta = []
+    if (ogImage) {
+      const fields = [
+        ['property', 'og:image', ogImage],
+        ['property', 'og:image:alt', ogImageAlt],
+        ['property', 'og:image:width', ogImageWidth],
+        ['property', 'og:image:height', ogImageHeight],
+        ['property', 'og:image:type', 'image/webp'],
+        ['name', 'twitter:image', ogImage],
+        ['name', 'twitter:image:alt', ogImageAlt],
+      ]
+      for (const [attribute, key, value] of fields) {
+        if (value === undefined) continue
+        let element = document.querySelector(`meta[${attribute}="${key}"]`)
+        previousImageMeta.push({ element, content: element?.getAttribute('content') })
+        if (!element) {
+          element = document.createElement('meta')
+          element.setAttribute(attribute, key)
+          document.head.appendChild(element)
+          previousImageMeta[previousImageMeta.length - 1].created = element
+        }
+        element.setAttribute('content', String(value))
+      }
+    }
+
     // Restore on unmount
     return () => {
+      for (const previous of previousImageMeta) {
+        if (previous.created) previous.created.remove()
+        else if (previous.element) previous.element.setAttribute('content', previous.content || '')
+      }
       document.title = prev.title
       if (metaDesc && prev.desc) metaDesc.setAttribute('content', prev.desc)
       if (linkCanon && prev.canonical) linkCanon.href = prev.canonical
@@ -90,5 +120,5 @@ export function useSEO({ title, description, canonical, ogTitle, ogDescription, 
         }
       }
     }
-  }, [title, description, canonical, ogTitle, ogDescription, robots])
+  }, [title, description, canonical, ogTitle, ogDescription, robots, ogImage, ogImageAlt, ogImageWidth, ogImageHeight])
 }

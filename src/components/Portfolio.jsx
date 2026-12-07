@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import Reveal, { StaggerContainer, StaggerItem } from './Reveal'
 import PortfolioGalleryModal from './PortfolioGalleryModal'
 import {
-  PORTFOLIO_CARD_PROJECTS,
-  PORTFOLIO_FEATURED_PROJECT,
+  HOME_PORTFOLIO_CARD_PROJECTS as PORTFOLIO_CARD_PROJECTS,
+  HOME_PORTFOLIO_FEATURED_PROJECT as PORTFOLIO_FEATURED_PROJECT,
   PORTFOLIO_GALLERIES,
 } from './portfolioData'
 
@@ -243,15 +243,7 @@ export default function Portfolio() {
       ? PORTFOLIO_FEATURED_PROJECT.hoverImage
       : PORTFOLIO_FEATURED_PROJECT.image
   const featuredImageSize = responsivePortfolioSize(featuredImage)
-
-  const handleFeaturedProjectOpen = () => navigate(PORTFOLIO_FEATURED_PROJECT.caseStudyPath)
-
-  const handleFeaturedKeyDown = (event) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault()
-      handleFeaturedProjectOpen()
-    }
-  }
+  const featuredPhoto = PORTFOLIO_GALLERIES[featuredKey].find((image) => image.src === featuredImage)
 
   return (
     <section id="portfolio" className="bg-[#FAF9F6] px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
@@ -271,32 +263,27 @@ export default function Portfolio() {
           <motion.article
             onHoverStart={() => setHoveredKey(featuredKey)}
             onHoverEnd={() => setHoveredKey(null)}
-            onClick={handleFeaturedProjectOpen}
-            onKeyDown={handleFeaturedKeyDown}
             whileHover={{
               y: -2,
               boxShadow: '0 16px 40px rgba(0,0,0,0.09), 0 3px 10px rgba(212,175,55,0.07)',
               borderColor: 'rgba(212,175,55,0.38)',
             }}
             transition={{ duration: 0.3 }}
-            className="group mb-6 cursor-pointer overflow-hidden rounded-[16px] border border-[rgba(212,175,55,0.2)] bg-[#FDFCF9] shadow-[0_1px_4px_rgba(0,0,0,0.06)]"
-            role="button"
-            tabIndex={0}
-            aria-label={`Open case study for ${PORTFOLIO_FEATURED_PROJECT.title}`}
+            className="group relative mb-8 overflow-hidden rounded-[16px] border border-[rgba(212,175,55,0.2)] bg-[#FDFCF9] shadow-[0_1px_4px_rgba(0,0,0,0.06)]"
           >
             <div className="flex flex-col lg:flex-row">
-              <div className="relative min-h-[260px] w-full flex-shrink-0 overflow-hidden sm:min-h-[340px] lg:min-h-[440px] lg:w-[60%]">
+              <div className="relative min-h-[260px] w-full flex-shrink-0 overflow-hidden sm:min-h-[340px] lg:min-h-[500px] lg:w-[58%]">
                 <AnimatePresence mode="wait">
                   <motion.img
                     key={featuredImage}
                     src={responsivePortfolioSrc(featuredImage, 1200)}
-                    srcSet={responsivePortfolioSrcSet(featuredImage)}
-                    sizes="(min-width: 1024px) 60vw, 100vw"
-                    alt={PORTFOLIO_FEATURED_PROJECT.title}
+                    srcSet={featuredPhoto?.srcSet || responsivePortfolioSrcSet(featuredImage)}
+                    sizes="(min-width: 1200px) 670px, (min-width: 1024px) 58vw, 100vw"
+                    alt={featuredPhoto?.alt || PORTFOLIO_FEATURED_PROJECT.title}
                     loading="lazy"
                     decoding="async"
-                    width={featuredImageSize.width}
-                    height={featuredImageSize.height}
+                    width={featuredPhoto?.width || featuredImageSize.width}
+                    height={featuredPhoto?.height || featuredImageSize.height}
                     draggable={false}
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
@@ -309,7 +296,8 @@ export default function Portfolio() {
                 <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-[#FDFCF9]/50 to-transparent lg:hidden" />
               </div>
 
-              <div className="flex flex-col justify-center px-8 py-10 lg:px-12 lg:py-14">
+              <div className="flex min-w-0 flex-col justify-center px-6 py-8 sm:px-8 lg:px-10 lg:py-12">
+                <p className="mb-5 font-['Plus_Jakarta_Sans'] text-[0.64rem] font-semibold uppercase tracking-[0.15em] text-[#A88636]">Latest completed project</p>
                 <MetaLine
                   location={PORTFOLIO_FEATURED_PROJECT.location}
                   serviceType={PORTFOLIO_FEATURED_PROJECT.category}
@@ -319,7 +307,7 @@ export default function Portfolio() {
                 </p>
 
                 <h3 className="mt-3 mb-4 font-['Cormorant_Garamond'] text-[1.6rem] font-semibold leading-[1.15] tracking-[-0.02em] text-[#1C1714] lg:text-[1.875rem]">
-                  {PORTFOLIO_FEATURED_PROJECT.title}
+                  <Link to={PORTFOLIO_FEATURED_PROJECT.caseStudyPath} className="after:absolute after:inset-0 after:z-20 after:rounded-[16px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A88636]">{PORTFOLIO_FEATURED_PROJECT.title}</Link>
                 </h3>
 
                 <div className="mb-5 h-px w-10 bg-[rgba(212,175,55,0.5)]" />
@@ -327,6 +315,7 @@ export default function Portfolio() {
                 <p className="font-['Source_Serif_4'] text-[0.9375rem] leading-[1.8] text-[#5A5048]">
                   {PORTFOLIO_FEATURED_PROJECT.description}
                 </p>
+                <p className="mt-4 font-['Plus_Jakarta_Sans'] text-[0.66rem] font-semibold uppercase tracking-[0.08em] text-[#8B6C2C]">{PORTFOLIO_GALLERIES[featuredKey].length} photographs <span aria-hidden="true">·</span> 3 before &amp; after stories</p>
                 <div className="mt-6 flex flex-wrap items-center gap-4">
                   <span className="rounded-full bg-[#FAF7F0] px-4 py-2 font-['Plus_Jakarta_Sans'] text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[#A88636]">
                     {PORTFOLIO_FEATURED_PROJECT.pillLabel}
@@ -339,6 +328,12 @@ export default function Portfolio() {
                   </span>
                 </div>
               </div>
+            </div>
+            <div className="grid grid-cols-3 gap-px border-t border-[#D4AF37]/20 bg-[#D4AF37]/15">
+              {PORTFOLIO_FEATURED_PROJECT.previewImages.map((image) => <figure key={image.src} className="min-w-0 bg-[#FDFCF9]">
+                <div className="h-24 overflow-hidden sm:h-36 lg:h-40"><img src={image.src} srcSet={image.srcSet} sizes="(min-width: 1200px) 380px, 33vw" alt="" width={image.width} height={image.height} loading="lazy" decoding="async" className="h-full w-full object-cover" /></div>
+                <figcaption className="px-2 py-3 text-center font-['Plus_Jakarta_Sans'] text-[0.55rem] font-semibold uppercase tracking-[0.07em] text-[#8B6C2C] sm:text-[0.65rem]">{image.previewLabel}</figcaption>
+              </figure>)}
             </div>
           </motion.article>
         </Reveal>
@@ -358,6 +353,8 @@ export default function Portfolio() {
             </StaggerItem>
           ))}
         </StaggerContainer>
+
+        <div className="mt-9 text-center"><Link to="/portfolio" className="inline-flex items-center gap-2 rounded-lg border border-[#D4AF37]/40 px-7 py-3 font-['Source_Serif_4'] text-[0.95rem] font-semibold text-[#8B6C2C] transition-colors hover:bg-[#F3EEE6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A88636]">View the Full Portfolio <span aria-hidden="true">→</span></Link></div>
 
       </div>
 

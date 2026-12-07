@@ -97,9 +97,9 @@ function ProjectTile({ project, hoveredKey, setHoveredKey, openGallery, openProj
     <motion.article
       onHoverStart={() => setHoveredKey(project.key)}
       onHoverEnd={() => setHoveredKey(null)}
-      onClick={handleOpen}
+      onClick={project.caseStudyPath ? undefined : handleOpen}
       onKeyDown={(event) => {
-        if ((event.key === 'Enter' || event.key === ' ') && project.hasGallery) {
+        if ((event.key === 'Enter' || event.key === ' ') && project.hasGallery && !project.caseStudyPath) {
           event.preventDefault()
           handleOpen()
         }
@@ -110,12 +110,12 @@ function ProjectTile({ project, hoveredKey, setHoveredKey, openGallery, openProj
         borderColor: 'rgba(212,175,55,0.38)',
       }}
       transition={{ duration: 0.28 }}
-      className={`group overflow-hidden rounded-[16px] border border-[rgba(212,175,55,0.2)] bg-[#FDFCF9] shadow-sm ${
+      className={`group relative overflow-hidden rounded-[16px] border border-[rgba(212,175,55,0.2)] bg-[#FDFCF9] shadow-sm ${
         project.hasGallery ? 'cursor-pointer' : ''
       }`}
-      role={project.hasGallery ? 'button' : undefined}
-      tabIndex={project.hasGallery ? 0 : undefined}
-      aria-label={project.hasGallery ? `Open project for ${project.title}` : undefined}
+      role={project.hasGallery && !project.caseStudyPath ? 'button' : undefined}
+      tabIndex={project.hasGallery && !project.caseStudyPath ? 0 : undefined}
+      aria-label={project.hasGallery && !project.caseStudyPath ? `Open gallery for ${project.title}` : undefined}
     >
       <div className="relative aspect-[16/11] overflow-hidden">
         <AnimatePresence mode="wait">
@@ -161,7 +161,7 @@ function ProjectTile({ project, hoveredKey, setHoveredKey, openGallery, openProj
           </span>
         )}
         <h3 className="mt-3 mb-3 font-['Cormorant_Garamond'] text-[1.25rem] font-semibold leading-[1.15] tracking-[-0.01em] text-[#1C1714] transition-colors duration-300 group-hover:text-[#B08D2A]">
-          {project.title}
+          {project.caseStudyPath ? <Link to={project.caseStudyPath} className="after:absolute after:inset-0 after:z-20 after:rounded-[16px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A88636]">{project.title}</Link> : project.title}
         </h3>
         <div className="space-y-3">
           <ProjectDescription

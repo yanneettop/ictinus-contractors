@@ -5,6 +5,8 @@ import Nav from './components/Nav'
 import Hero from './components/Hero'
 import TrustRow from './components/TrustRow'
 import CookieConsent from './components/CookieConsent'
+import PlumsteadCaseStudyPage from './pages/PlumsteadCaseStudyPage'
+import Portfolio from './components/Portfolio'
 import SectionDivider from './components/SectionDivider'
 import Reveal from './components/Reveal'
 import useScrollReveal from './hooks/useScrollReveal'
@@ -13,7 +15,6 @@ import { trackServiceCtaClick } from './utils/tracking'
 
 const Services = lazy(() => import('./components/Services'))
 const WhoWeWorkWith = lazy(() => import('./components/WhoWeWorkWith'))
-const Portfolio = lazy(() => import('./components/Portfolio'))
 const Footer = lazy(() => import('./components/Footer'))
 
 const AboutPage = lazy(() => import('./pages/AboutPage'))
@@ -618,6 +619,7 @@ export default function App() {
           <Route path="/portfolio" element={<PortfolioPage />} />
           <Route path="/portfolio/complete-east-london-home-refurbishment" element={<RefurbishmentCaseStudyPage />} />
           <Route path="/portfolio/modern-walk-in-bathroom-renovation" element={<BathroomCaseStudyPage />} />
+          <Route path="/portfolio/plumstead-home-refurbishment-decorating" element={<PlumsteadCaseStudyPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/thank-you" element={<ThankYouPage />} />
           <Route path="/request-a-quote" element={<Navigate to="/contact#quote" replace />} />

@@ -1,4 +1,7 @@
+import { PLUMSTEAD_GALLERY, PLUMSTEAD_PROJECT, PLUMSTEAD_IMAGES } from './plumsteadProject'
+
 export const PORTFOLIO_GALLERIES = {
+  plumstead: PLUMSTEAD_GALLERY,
   refurb: [
     { src: '/Portfolio/full-property-refurbishment-london-reception-room.webp', alt: 'Finished furnished reception room after full property refurbishment in London', label: 'After' },
     { src: '/Portfolio/ictinus-property-refurbishment-london-before-living-room-fireplace.webp', alt: 'Property refurbishment before work - London living room with fireplace', label: 'Before' },
@@ -111,6 +114,7 @@ export const PORTFOLIO_FEATURED_PROJECT = {
 }
 
 export const PORTFOLIO_CARD_PROJECTS = [
+  PLUMSTEAD_PROJECT,
   {
     key: 'bath',
     title: 'East London Walk-In Bathroom Renovation',
@@ -168,3 +172,18 @@ export const PORTFOLIO_PAGE_PROJECTS = [
   PORTFOLIO_FEATURED_PROJECT,
   ...PORTFOLIO_CARD_PROJECTS,
 ]
+
+export const HOME_PORTFOLIO_FEATURED_PROJECT = {
+  ...PLUMSTEAD_PROJECT,
+  previewImages: [
+    { ...PLUMSTEAD_IMAGES.before, previewLabel: 'Before & after' },
+    { ...PLUMSTEAD_IMAGES.stairsDetail, previewLabel: 'Staircase details' },
+    { ...PLUMSTEAD_IMAGES.cupboardAfter, previewLabel: 'Red landing cupboard' },
+  ],
+}
+
+// Four supporting cards keep the homepage grid balanced; the full portfolio retains every project.
+export const HOME_PORTFOLIO_CARD_PROJECTS = [
+  PORTFOLIO_FEATURED_PROJECT,
+  ...PORTFOLIO_CARD_PROJECTS.filter((project) => project.key !== PLUMSTEAD_PROJECT.key),
+].slice(0, 4)

@@ -18,6 +18,11 @@ const routes = [
   { route: '/services/plumbing', file: 'services/plumbing/index.html', altFile: 'services/plumbing.html' },
   { route: '/portfolio', file: 'portfolio/index.html', altFile: 'portfolio.html' },
   {
+    route: '/portfolio/plumstead-home-refurbishment-decorating',
+    file: 'portfolio/plumstead-home-refurbishment-decorating/index.html',
+    altFile: 'portfolio/plumstead-home-refurbishment-decorating.html',
+  },
+  {
     route: '/portfolio/complete-east-london-home-refurbishment',
     file: 'portfolio/complete-east-london-home-refurbishment/index.html',
     altFile: 'portfolio/complete-east-london-home-refurbishment.html',

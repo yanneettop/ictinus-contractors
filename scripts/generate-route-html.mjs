@@ -1,5 +1,6 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { PLUMSTEAD_PATH, PLUMSTEAD_SEO_TITLE, PLUMSTEAD_DESCRIPTION, PLUMSTEAD_IMAGES } from '../src/components/plumsteadProject.js'
 
 const SITE_URL = 'https://www.ictinuscontractors.co.uk'
 
@@ -18,6 +19,7 @@ const routes = [
   '/portfolio',
   '/portfolio/complete-east-london-home-refurbishment',
   '/portfolio/modern-walk-in-bathroom-renovation',
+  PLUMSTEAD_PATH,
   '/contact',
   '/thank-you',
   '/job-manager',
@@ -39,6 +41,11 @@ const routes = [
 ]
 
 const routeMeta = {
+  [PLUMSTEAD_PATH]: {
+    title: PLUMSTEAD_SEO_TITLE,
+    description: PLUMSTEAD_DESCRIPTION,
+    image: PLUMSTEAD_IMAGES.living,
+  },
   '/': {
     title: 'Ictinus Contractors | London Refurbishment & Renovation',
     description:
@@ -195,6 +202,17 @@ function htmlForRoute(route) {
     /<meta\s+name="twitter:url"\s+content="[^"]*"\s*\/>/,
     `<meta name="twitter:url" content="${routeUrl}" />`,
   )
+
+  if (meta.image) {
+    const imageUrl = `${SITE_URL}${meta.image.src}`
+    html = html.replace(/(<meta\s+property="og:image"\s+content=")[^"]*("\s*\/>)/, `$1${imageUrl}$2`)
+    html = html.replace(/(<meta\s+property="og:image:width"\s+content=")[^"]*("\s*\/>)/, `$1${meta.image.width}$2`)
+    html = html.replace(/(<meta\s+property="og:image:height"\s+content=")[^"]*("\s*\/>)/, `$1${meta.image.height}$2`)
+    html = html.replace(/(<meta\s+property="og:image:type"\s+content=")[^"]*("\s*\/>)/, '$1image/webp$2')
+    html = html.replace(/(<meta\s+name="twitter:image"\s+content=")[^"]*("\s*\/>)/, `$1${imageUrl}$2`)
+    const escapedAlt = meta.image.alt.replaceAll('&', '&amp;').replaceAll('"', '&quot;')
+    html = html.replace('</head>', `    <meta property="og:image:alt" content="${escapedAlt}" />\n    <meta name="twitter:image:alt" content="${escapedAlt}" />\n  </head>`)
+  }
 
   if (route === '/thank-you') {
     html = html.replace(
