@@ -7,6 +7,7 @@ const reactRouterEsm = join(process.cwd(), 'node_modules/react-router/dist/devel
 const routes = [
   { route: '/', file: 'index.html' },
   { route: '/about', file: 'about/index.html', altFile: 'about.html' },
+  { route: '/areas-we-cover', file: 'areas-we-cover/index.html', altFile: 'areas-we-cover.html' },
   { route: '/services', file: 'services/index.html', altFile: 'services.html' },
   { route: '/services/painting-and-decorating', file: 'services/painting-and-decorating/index.html', altFile: 'services/painting-and-decorating.html' },
   { route: '/services/property-refurbishment-extensions', file: 'services/property-refurbishment-extensions/index.html', altFile: 'services/property-refurbishment-extensions.html' },
@@ -128,6 +129,25 @@ try {
     const appHtml = await renderRoute(route)
     const prerenderedHtml = injectRootHtml(html, appHtml)
     assertRouteHtml(route, prerenderedHtml)
+
+    // The area hub should be discoverable from existing public pages.
+    if (['/', '/services', '/contact'].includes(route) && !prerenderedHtml.includes('href="/areas-we-cover"')) {
+      throw new Error(`${route}: missing crawlable link to areas we cover`)
+    }
+    if (route === '/areas-we-cover') {
+      const expectedLinks = [
+        '/services/property-refurbishment-extensions',
+        '/services/painting-and-decorating',
+        '/services/bathroom-fitting',
+        '/portfolio/complete-east-london-home-refurbishment',
+        '/portfolio/plumstead-home-refurbishment-decorating',
+        '/portfolio/modern-walk-in-bathroom-renovation',
+        '/contact#quote',
+      ]
+      for (const link of expectedLinks) {
+        if (!prerenderedHtml.includes(`href="${link}"`)) throw new Error(`Areas hub missing link: ${link}`)
+      }
+    }
 
     writeFileSync(target, prerenderedHtml)
     if (altFile) {

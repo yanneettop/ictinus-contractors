@@ -2,11 +2,14 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { PLUMSTEAD_PATH, PLUMSTEAD_SEO_TITLE, PLUMSTEAD_DESCRIPTION, PLUMSTEAD_IMAGES } from '../src/components/plumsteadProject.js'
 
+import { AREAS_PATH, AREAS_SEO } from '../src/components/areasData.js'
+
 const SITE_URL = 'https://www.ictinuscontractors.co.uk'
 
 const routes = [
   '/',
   '/about',
+  AREAS_PATH,
   '/services',
   '/services/painting-and-decorating',
   '/services/property-refurbishment-extensions',
@@ -41,6 +44,7 @@ const routes = [
 ]
 
 const routeMeta = {
+  [AREAS_PATH]: AREAS_SEO,
   [PLUMSTEAD_PATH]: {
     title: PLUMSTEAD_SEO_TITLE,
     description: PLUMSTEAD_DESCRIPTION,
