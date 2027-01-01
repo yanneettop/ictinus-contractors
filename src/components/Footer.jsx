@@ -17,6 +17,7 @@ const mainServices = [
 
 const quickLinks = [
   { label: 'About', to: '/about' },
+  { label: 'Areas We Cover', to: '/areas-we-cover' },
   { label: 'Services', to: '/services' },
   { label: 'Portfolio', to: '/portfolio' },
   { label: 'Contact', to: '/contact' },

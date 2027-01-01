@@ -397,7 +397,7 @@ function AreasSection() {
           ))}
         </div>
         <p className="font-['Source_Serif_4'] text-[0.88rem] text-[#5A5048]">
-          Not sure if we cover your postcode?{' '}
+          See our <Link to="/areas-we-cover" className="font-semibold text-[#8B6C2C] underline underline-offset-4">areas we cover and local projects</Link>. Not sure if we cover your postcode?{' '}
           <a
             href="mailto:info@ictinuscontractors.co.uk"
             data-link-location="services coverage email"

@@ -17,6 +17,7 @@ const Services = lazy(() => import('./components/Services'))
 const WhoWeWorkWith = lazy(() => import('./components/WhoWeWorkWith'))
 const Footer = lazy(() => import('./components/Footer'))
 
+const AreasPage = lazy(() => import('./pages/AreasPage'))
 const AboutPage = lazy(() => import('./pages/AboutPage'))
 const ServicesPage = lazy(() => import('./pages/ServicesPage'))
 const PortfolioPage = lazy(() => import('./pages/PortfolioPage'))
@@ -382,7 +383,7 @@ function ReviewsSection() {
           </div>
 
           <p className="mt-4 text-center font-['Plus_Jakarta_Sans'] text-[0.68rem] font-semibold uppercase tracking-[0.09em] text-[#6A5B4C] sm:text-[0.72rem]">
-            East London based &middot; Refurbishment, painting and finishing work across London
+            East London based &middot; Refurbishment, painting and finishing work across London &middot; <Link to="/areas-we-cover" className="underline underline-offset-4">Areas we cover</Link>
           </p>
 
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -607,6 +608,7 @@ export default function App() {
           <Route path="/job-manager/*" element={<JobManagerApp />} />
           <Route path="/" element={<HomePage />} />
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/areas-we-cover" element={<AreasPage />} />
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/services/painting-and-decorating" element={<PaintingAndDecoratingPage />} />
           <Route path="/services/property-refurbishment-extensions" element={<PropertyRefurbishmentExtensionsPage />} />

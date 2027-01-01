@@ -24,7 +24,7 @@ export default function AreasWeCover() {
         </div>
 
         <p className="ict-areas-cta" data-reveal style={{ transitionDelay: '120ms' }}>
-          Not sure if we cover your area?{' '}
+          See our <Link to="/areas-we-cover" className="underline underline-offset-4">London coverage and completed projects</Link>. Not sure if we cover your area?{' '}
           <Link to="/contact" style={{ color: '#B08D2A', fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: '2px' }}>
             Submit your postcode
           </Link>{' '}
