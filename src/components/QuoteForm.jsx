@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'motion/react'
-import { trackQuoteFormSubmit } from '../utils/tracking'
+import { trackEvent, trackQuoteFormSubmit } from '../utils/tracking'
 
 const WORK_OPTIONS = [
   'Property Refurbishment & Extensions',
@@ -47,6 +47,7 @@ const EMPTY = {
 
 const MAX_FILES = 8
 const MAX_MB = 5
+const MAX_TOTAL_MB = 25
 const ALLOWED_FILE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif']
 const HEIC_EXTENSIONS = ['.heic', '.heif']
 
@@ -219,7 +220,7 @@ function PhotoUpload({ files, setFiles, setNotice }) {
           <span className="font-semibold text-[#B08D2A]">Click to upload</span> or drag photos here
         </span>
         <span className="font-['Source_Serif_4'] text-[0.75rem] text-[#9A9590]">
-          JPEG, PNG, WebP or HEIC. Up to {MAX_FILES} images, {MAX_MB}MB each.
+          JPEG, PNG, WebP or HEIC. Up to {MAX_FILES} images, {MAX_MB}MB each, {MAX_TOTAL_MB}MB total.
         </span>
       </motion.button>
 
@@ -284,6 +285,14 @@ export default function QuoteForm() {
   const [sending, setSending] = useState(false)
   const [turnstileToken, setTurnstileToken] = useState('')
   const [turnstileResetKey, setTurnstileResetKey] = useState(0)
+  const startedRef = useRef(false)
+  const submittingRef = useRef(false)
+
+  const trackStart = () => {
+    if (startedRef.current) return
+    startedRef.current = true
+    trackEvent('quote_form_start')
+  }
 
   const handle = (e) => {
     const { name, value } = e.target
@@ -304,25 +313,33 @@ export default function QuoteForm() {
     if (files.length > MAX_FILES) next.files = `Please upload no more than ${MAX_FILES} photos.`
     const invalidPhoto = files.find((file) => !isAllowedPhoto(file) || file.size > MAX_MB * 1024 * 1024)
     if (invalidPhoto) next.files = `Please upload JPG, PNG, WebP, HEIC or HEIF photos only, up to ${MAX_MB}MB each.`
+    if (files.reduce((total, file) => total + file.size, 0) > MAX_TOTAL_MB * 1024 * 1024) {
+      next.files = `Please keep all photos under ${MAX_TOTAL_MB}MB in total.`
+    }
     return next
   }
 
   const submit = async (e) => {
     e.preventDefault()
+    if (submittingRef.current || submitted) return
+    trackStart()
     setNotice(null)
 
     const nextErrors = validate()
     if (Object.keys(nextErrors).length > 0) {
+      trackEvent('quote_form_error', { error_type: 'validation' })
       setErrors(nextErrors)
       setNotice({ type: 'error', msg: 'Please check the highlighted fields and try again.' })
       return
     }
 
     if (!turnstileToken) {
+      trackEvent('quote_form_error', { error_type: 'spam_check' })
       setNotice({ type: 'error', msg: 'Please complete the quick spam check and try again.' })
       return
     }
 
+    submittingRef.current = true
     setSending(true)
     try {
       const fd = new FormData()
@@ -361,13 +378,16 @@ export default function QuoteForm() {
         files.forEach((f) => URL.revokeObjectURL(f.preview))
         navigate('/thank-you')
       } else {
+        trackEvent('quote_form_error', { error_type: 'server' })
         setTurnstileResetKey((value) => value + 1)
         setNotice({ type: 'error', msg: data?.message || 'Something went wrong. Please email us directly or call 07586 480417.' })
       }
     } catch {
+      trackEvent('quote_form_error', { error_type: 'network' })
       setTurnstileResetKey((value) => value + 1)
       setNotice({ type: 'error', msg: 'Network error. Please email us directly or call 07586 480417.' })
     } finally {
+      submittingRef.current = false
       setSending(false)
     }
   }
@@ -386,7 +406,7 @@ export default function QuoteForm() {
         </div>
 
         <div className="ict-quote-layout">
-          <form className="ict-form-card" onSubmit={submit} noValidate data-reveal style={{ transitionDelay: '80ms' }}>
+          <form className="ict-form-card" onSubmit={submit} onFocusCapture={trackStart} noValidate data-clarity-mask="true" data-reveal style={{ transitionDelay: '80ms' }}>
             <div className="ict-form-grid">
               <div className="ict-form-group">
                 <label htmlFor="quote-name">Full name <span className="req">*</span></label>
