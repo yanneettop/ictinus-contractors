@@ -36,6 +36,41 @@ const routes = [
 ]
 
 const distDir = join(process.cwd(), 'dist')
+const canonicalOrigin = 'https://www.ictinuscontractors.co.uk'
+
+function assertRouteHtml(route, html) {
+  const headings = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)]
+  const headingText = headings[0]?.[1].replace(/<[^>]*>/g, '').trim()
+  if (headings.length !== 1 || !headingText) {
+    throw new Error(`${route}: expected exactly one non-empty prerendered H1, found ${headings.length}`)
+  }
+  if (!/<main\b[^>]*>/i.test(html) || !/<h2\b[^>]*>/i.test(html)) {
+    throw new Error(`${route}: missing prerendered main content or section headings`)
+  }
+  if (/<!--\$[!?]-->|The server did not finish this Suspense boundary/i.test(html)) {
+    throw new Error(`${route}: unfinished or failed Suspense boundary in static HTML`)
+  }
+  const canonical = html.match(/<link\b[^>]*rel="canonical"[^>]*href="([^"]+)"/i)?.[1]
+  if (canonical !== `${canonicalOrigin}${route}`) {
+    throw new Error(`${route}: incorrect or missing canonical URL (${canonical || 'missing'})`)
+  }
+  if (!/<title>[^<]+<\/title>/i.test(html) || !/<meta\b[^>]*name="description"[^>]*content="[^"\s][^"]*"/i.test(html)) {
+    throw new Error(`${route}: missing title or meta description`)
+  }
+  if (/<meta\b[^>]*name="robots"[^>]*content="[^"]*noindex/i.test(html)) {
+    throw new Error(`${route}: sitemap page must be indexable`)
+  }
+}
+
+function assertSitemapCoverage() {
+  const xml = readFileSync(join(distDir, 'sitemap.xml'), 'utf8')
+  const sitemapUrls = [...xml.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)].map((match) => match[1].trim())
+  const expected = new Set(routes.map(({ route }) => `${canonicalOrigin}${route}`))
+  const actual = new Set(sitemapUrls)
+  if (sitemapUrls.length !== actual.size || actual.size !== expected.size || [...expected].some((url) => !actual.has(url))) {
+    throw new Error('Sitemap and prerender route inventory differ; every public sitemap URL must be prerendered exactly once')
+  }
+}
 
 function injectRootHtml(html, appHtml) {
   const emptyRoot = '<div id="root"></div>'
@@ -85,12 +120,14 @@ const vite = await createServer({
 
 try {
   const { renderRoute } = await vite.ssrLoadModule('/src/entry-prerender.jsx')
+  assertSitemapCoverage()
 
   for (const { route, file, altFile } of routes) {
     const target = join(distDir, file)
     const html = readFileSync(target, 'utf8')
-    const appHtml = renderRoute(route)
+    const appHtml = await renderRoute(route)
     const prerenderedHtml = injectRootHtml(html, appHtml)
+    assertRouteHtml(route, prerenderedHtml)
 
     writeFileSync(target, prerenderedHtml)
     if (altFile) {
