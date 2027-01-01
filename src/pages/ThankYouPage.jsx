@@ -4,8 +4,7 @@ import Nav from '../components/Nav'
 import Footer from '../components/Footer'
 import { useSEO } from '../hooks/useSEO'
 import { trackServiceCtaClick, trackThankYouView } from '../utils/tracking'
-
-let lastThankYouViewAt = 0
+import { consumeQuoteReceipt } from '../utils/contactTracking'
 
 export default function ThankYouPage() {
   useSEO({
@@ -16,10 +15,13 @@ export default function ThankYouPage() {
   })
 
   useEffect(() => {
-    const now = Date.now()
-    if (now - lastThankYouViewAt < 1000) return
-    lastThankYouViewAt = now
-    trackThankYouView({ page_path: window.location.pathname })
+    // Only a successful quote submission creates this one-use receipt.
+    // Reloads and direct visits must not count as another enquiry.
+    try {
+      if (consumeQuoteReceipt(window.sessionStorage)) trackThankYouView()
+    } catch {
+      // quote_form_submit is the primary success event even without storage.
+    }
   }, [])
 
   return (
@@ -36,7 +38,7 @@ export default function ThankYouPage() {
               Enquiry received
             </p>
             <h1 className="font-['Cormorant_Garamond'] text-[2.35rem] font-semibold leading-[1.06] text-white sm:text-[3.15rem] lg:text-[3.85rem]">
-              Thank You — We&rsquo;ve Received Your Enquiry
+              Thank You - We&rsquo;ve Received Your Enquiry
             </h1>
             <p className="mx-auto mt-6 max-w-2xl font-['Source_Serif_4'] text-[1rem] leading-[1.75] text-[#E8DFC9] sm:text-[1.08rem]">
               Thank you for contacting Ictinus Contractors. Your quote request has been received and a member of the team will review your details and get back to you as soon as possible.
